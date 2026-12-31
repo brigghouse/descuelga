@@ -31,6 +31,9 @@ struct GenteVista: View {
                 }
                 Section("Privacidad") {
                     Text("Sin cuenta, sin anuncios y sin conexión. Descuelga no ve tu agenda, solo el nombre y el número que tú eliges, y los guarda en este iPhone. No sabe si la llamada se contestó: te lo pregunta.")
+                    if let u = URL(string: "https://brigghouse.github.io/descuelga/privacidad.html") {
+                        Link(destination: u) { Text("Política de privacidad").frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect) }.accessibilityIdentifier("privacidad.enlace")
+                    }
                 }
                 Section {
                     if let u = URL(string: "mailto:ian@brighousesec.com?subject=Descuelga") { Link("Escribirnos", destination: u) }
