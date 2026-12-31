@@ -66,7 +66,7 @@ struct FichaVista: View {
         NavigationStack {
             Form {
                 Section {
-                    Button("Elegir de mis contactos", systemImage: "person.crop.circle") { Contacto.compartido.elegir { n, t in p.nombre = n; p.telefono = t } }.accessibilityIdentifier("ficha.contactos")
+                    Button("Elegir de mis contactos", systemImage: "person.crop.circle") { Contacto.compartido.elegir { n, t in p.nombre = n; p.telefono = t } }.foregroundStyle(Color.verde).accessibilityIdentifier("ficha.contactos")
                     TextField("Nombre", text: $p.nombre).textContentType(.name).accessibilityIdentifier("ficha.nombre")
                     TextField("Teléfono", text: $p.telefono).textContentType(.telephoneNumber).keyboardType(.phonePad).accessibilityIdentifier("ficha.telefono")
                 }
@@ -78,7 +78,7 @@ struct FichaVista: View {
             .navigationTitle(esNueva ? "Añadir" : p.nombre).navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { cerrar() } }
-                ToolbarItem(placement: .confirmationAction) { Button("Guardar") { let x = p; estado.cambiar { $0.guardar(x) }; cerrar() }.disabled(!vale).accessibilityIdentifier("ficha.guardar") }
+                ToolbarItem(placement: .confirmationAction) { Button("Guardar") { let x = p; estado.cambiar { $0.guardar(x) }; cerrar() }.disabled(!vale).foregroundStyle(vale ? Color.verde : Color.suave.opacity(0.45)).accessibilityIdentifier("ficha.guardar") }
             }
         }
     }
