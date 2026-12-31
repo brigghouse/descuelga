@@ -1,0 +1,17 @@
+# Volver a la app en plena llamada, y volver tres días después sin haber contestado.
+abre -limpio -sinLlamar -ejemplo
+toca hoy.llamar
+espera Cómo le fue la mudanza
+captura en plena llamada
+toca tras.luego
+espera hoy.llamar
+fondo 3
+espera tras.si
+sistema com.apple.Preferences
+dias 3
+vuelve
+espera Llamaste a Marta el
+falta tras.luego
+captura tres dias despues
+toca tras.si
+toca tras.guardar

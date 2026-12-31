@@ -23,7 +23,7 @@ struct HoyVista: View {
                 }
             }
         }
-        .sheet(isPresented: $gente) { GenteVista() }
+        .sheet(isPresented: $gente, onDismiss: estado.llamarAlCerrar) { GenteVista() }
         .sheet(isPresented: $porque) { PorQueVista() }
         .sheet(isPresented: $estado.preguntar) { TrasVista().interactiveDismissDisabled() }
         .onChange(of: fase) { _, f in if f == .active { estado.volver() } }
@@ -37,9 +37,8 @@ private struct TocaVista: View {
     @Environment(Estado.self) private var estado
     let p: Persona
     private var hace: String {
-        guard let u = p.ultima else { return "Aún no habéis hablado desde que usas Descuelga." }
-        let d = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: u), to: Calendar.current.startOfDay(for: estado.ahora)).day ?? 0
-        return d == 1 ? "Hablasteis ayer." : "Hablasteis hace \(d) días."
+        guard let d = p.dias(estado.ahora) else { return "Aún no habéis hablado desde que usas Descuelga." }
+        return d == 0 ? "Habéis hablado hoy." : d == 1 ? "Hablasteis ayer." : "Hablasteis hace \(d) días."
     }
 
     var body: some View {
@@ -48,19 +47,14 @@ private struct TocaVista: View {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(p.nombre).font(.system(size: 76, weight: .light)).minimumScaleFactor(0.4).lineLimit(3).accessibilityAddTraits(.isHeader).accessibilityIdentifier("hoy.nombre")
                     Text(hace).font(.title3).foregroundStyle(Color.suave)
-                    if !p.pendiente.isEmpty {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("Para preguntarle").font(.subheadline).foregroundStyle(Color.suave)
-                            Text(p.pendiente).font(.title2)
-                        }
-                        .padding(.top, 18).accessibilityElement(children: .combine)
-                    }
+                    if let e = Agenda.partes(p.telefono)?.extension_ { Text("Pide la extensión \(e).").font(.title3).foregroundStyle(Color.suave) }
+                    PendienteVista(x: p.pendiente).padding(.top, 18)
                 }
                 .padding(24).frame(maxWidth: .infinity, alignment: .leading)
             }
             .scrollBounceBehavior(.basedOnSize)
-            Button("Hoy no") { withAnimation { estado.cambiar { $0.saltar(p.id, .now) } } }
-                .font(.headline).foregroundStyle(Color.suave).frame(maxWidth: .infinity, minHeight: 52).accessibilityIdentifier("hoy.no")
+            Button { withAnimation { estado.cambiar { $0.saltar(p.id, .now) } } } label: { Text("Hoy no").font(.headline).foregroundStyle(Color.suave).frame(maxWidth: .infinity, minHeight: 52).contentShape(.rect) }
+                .accessibilityIdentifier("hoy.no")
             Button { estado.llamar(p) } label: {
                 VStack(spacing: 12) {
                     Image(systemName: "phone.fill").font(.system(size: 46))
@@ -71,6 +65,19 @@ private struct TocaVista: View {
             .buttonStyle(.plain).foregroundStyle(.white)
             .background(Color.losa.ignoresSafeArea(edges: .bottom))
             .accessibilityLabel("Llamar a \(p.nombre)").accessibilityIdentifier("hoy.llamar")
+        }
+    }
+}
+
+private struct PendienteVista: View {
+    let x: String
+    var body: some View {
+        if !x.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Para preguntarle").font(.subheadline).foregroundStyle(Color.suave)
+                Text(x).font(.title2)
+            }
+            .accessibilityElement(children: .combine)
         }
     }
 }
@@ -117,7 +124,8 @@ private struct TrasVista: View {
     @FocusState private var escribe: Bool
 
     var body: some View {
-        let nombre = estado.agenda.marcada.flatMap { estado.agenda.persona($0.id) }?.nombre ?? ""
+        let m = estado.agenda.marcada, p = m.flatMap { estado.agenda.persona($0.id) }, nombre = p?.nombre ?? ""
+        let hoy = m.map { Calendar.current.isDate($0.fecha, inSameDayAs: estado.ahora) } ?? true
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 if hablado {
@@ -125,9 +133,14 @@ private struct TrasVista: View {
                     TextField("Cómo le fue la entrevista", text: $nota, axis: .vertical).lineLimit(2...5).focused($escribe).padding(16).background(Color.caja, in: .rect(cornerRadius: 14)).accessibilityIdentifier("tras.nota")
                     Button("Guardar") { acabar(true) }.buttonStyle(BotonLleno()).accessibilityIdentifier("tras.guardar")
                 } else {
-                    Text("¿Has hablado con \(nombre)?").font(.system(.title, weight: .light)).accessibilityAddTraits(.isHeader)
+                    Text(hoy ? "¿Has hablado con \(nombre)?" : "Llamaste a \(nombre) el \(m?.fecha.formatted(.dateTime.weekday(.wide).day().month(.wide)) ?? ""). ¿Hablasteis?").font(.system(.title, weight: .light)).accessibilityAddTraits(.isHeader)
                     Button("Sí") { hablado = true; escribe = true }.buttonStyle(BotonLleno()).accessibilityIdentifier("tras.si")
-                    Button("No contestó") { acabar(false) }.buttonStyle(BotonLleno(principal: false)).accessibilityIdentifier("tras.no")
+                    Button("No hemos hablado") { acabar(false) }.buttonStyle(BotonLleno(principal: false)).accessibilityIdentifier("tras.no")
+                    // Se puede volver a la app en plena llamada para mirar lo apuntado. Se pregunta otra vez al volver.
+                    if let m, abs(estado.ahora.timeIntervalSince(m.fecha)) < 3 * 3600 {
+                        PendienteVista(x: p?.pendiente ?? "")
+                        Button { cerrar() } label: { Text("Seguimos hablando").font(.headline).foregroundStyle(Color.suave).frame(maxWidth: .infinity, minHeight: 48).contentShape(.rect) }.accessibilityIdentifier("tras.luego")
+                    }
                 }
             }
             .padding(24).padding(.top, 16).frame(maxWidth: .infinity, alignment: .leading)

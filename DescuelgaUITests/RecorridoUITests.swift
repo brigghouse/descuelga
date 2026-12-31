@@ -32,6 +32,20 @@ final class RecorridoUITests: XCTestCase {
         toca(app, "hoy.no"); XCTAssertTrue(que(app, "hoy.nadie").waitForExistence(timeout: 10))
         toca(app, "hoy.gente"); sleep(1); foto("gente")
     }
+    /// En plena llamada se puede volver a mirar la nota, y se pregunta otra vez después.
+    func testVolverEnPlenaLlamada() {
+        let app = lanzar("-ejemplo")
+        toca(app, "hoy.llamar"); XCTAssertTrue(que(app, "tras.luego").waitForExistence(timeout: 10)); sleep(1); foto("en plena llamada")
+        toca(app, "tras.luego"); XCTAssertTrue(que(app, "tras.luego").waitForNonExistence(timeout: 10))
+        XCUIDevice.shared.press(.home); sleep(2); app.activate()
+        XCTAssertTrue(que(app, "tras.si").waitForExistence(timeout: 15), "No vuelve a preguntar")
+    }
+    func testHablamosSinLlamar() {
+        let app = lanzar("-ejemplo")
+        toca(app, "hoy.gente"); XCTAssertTrue(app.collectionViews.staticTexts["Marta"].firstMatch.waitForExistence(timeout: 10)); app.collectionViews.staticTexts["Marta"].firstMatch.tap()
+        toca(app, "ficha.hablamos"); XCTAssertTrue(app.buttons["Listo"].waitForExistence(timeout: 10)); app.buttons["Listo"].tap()
+        XCTAssertTrue(que(app, "hoy.nadie").waitForExistence(timeout: 10))
+    }
     /// El selector del iPhone se abre sin pedir permiso.
     func testContactosSinPermiso() {
         let app = lanzar()

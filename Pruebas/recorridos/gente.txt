@@ -1,0 +1,13 @@
+# Llamar desde «Tu gente»: la hoja se cierra y después sale el teléfono, o por qué no se puede.
+abre -limpio -ejemplo
+toca hoy.gente
+toca Llamar a Leo
+registro LLAMA tel:600000003
+espera No se ha podido llamar
+toca Vale
+toca hoy.gente
+toca Marta
+toca ficha.hablamos
+toca Listo
+espera hoy.nadie
+captura hemos hablado

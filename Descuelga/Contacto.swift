@@ -25,7 +25,7 @@ final class Contacto: NSObject, @preconcurrency CNContactPickerDelegate {
         guard let n = p.value as? CNPhoneNumber else { return }
         let c = p.contact
         let nombre = [c.givenName, c.familyName].filter { !$0.isEmpty }.joined(separator: " ")
-        hecho?(nombre.isEmpty ? c.organizationName : nombre, n.stringValue)
+        hecho?([nombre, c.organizationName, c.nickname].first { !$0.isEmpty } ?? "", n.stringValue)
         hecho = nil
     }
     func contactPickerDidCancel(_ picker: CNContactPickerViewController) { hecho = nil }

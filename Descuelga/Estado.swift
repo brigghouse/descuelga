@@ -11,6 +11,8 @@ final class Estado {
     var noPuedeLlamar = false
     /// Se pregunta al volver, no mientras se marca.
     var preguntar = false
+    /// Se ha pulsado llamar en «Tu gente»: se marca cuando esa hoja termina de cerrarse.
+    var alCerrar: Persona?
     private(set) var ahora = Date.now
     private let almacen: Almacen
 
@@ -38,6 +40,7 @@ final class Estado {
         do { try almacen.guardar(a) } catch { falloAlGuardar = true }
     }
 
+    func llamarAlCerrar() { if let p = alCerrar { alCerrar = nil; llamar(p) } }
     func llamar(_ p: Persona) {
         guard let n = Agenda.limpio(p.telefono), let u = URL(string: "tel:\(n)") else { noPuedeLlamar = true; return }
         #if DEBUG

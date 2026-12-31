@@ -1,14 +1,14 @@
 import Foundation
 
-/// Guarda el agenda en un fichero de la app, entero y de una vez.
+/// Guarda la agenda en un fichero de la app, entero y de una vez.
 public struct Almacen: Sendable {
     public let carpeta: URL
     public init(carpeta: URL) { self.carpeta = carpeta }
     private var fichero: URL { carpeta.appendingPathComponent("agenda.json") }
 
     public func leer() -> Agenda {
-        guard let d = try? Data(contentsOf: fichero) else { return Agenda() }
-        if let r = try? JSONDecoder().decode(Agenda.self, from: d) { return r }
+        guard FileManager.default.fileExists(atPath: fichero.path) else { return Agenda() }
+        if let d = try? Data(contentsOf: fichero), let r = try? JSONDecoder().decode(Agenda.self, from: d) { return r }
         // Ilegible: se aparta en vez de pisarlo, por si se puede recuperar.
         let copia = carpeta.appendingPathComponent("agenda-ilegible.json")
         try? FileManager.default.removeItem(at: copia)

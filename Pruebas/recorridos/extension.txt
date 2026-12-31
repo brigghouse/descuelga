@@ -1,0 +1,14 @@
+# La extensión no se marca pegada al número.
+abre -limpio
+toca vacia.nueva
+escribe ficha.nombre = Taller
+escribe ficha.telefono = 928 123 456,12
+espera La extensión 12 no se marca sola
+captura ficha con extension
+toca ficha.guardar
+espera Pide la extensión 12.
+captura toca con extension
+toca hoy.llamar
+registro LLAMA tel:928123456
+espera No se ha podido llamar
+toca Vale
