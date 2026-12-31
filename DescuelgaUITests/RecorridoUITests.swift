@@ -35,7 +35,8 @@ final class RecorridoUITests: XCTestCase {
     /// El selector del iPhone se abre sin pedir permiso.
     func testContactosSinPermiso() {
         let app = lanzar()
-        toca(app, "vacia.nueva"); toca(app, "ficha.contactos"); sleep(4); foto("contactos")
+        toca(app, "vacia.nueva"); XCTAssertTrue(que(app, "ficha.contactos").waitForExistence(timeout: 10)); sleep(1); foto("ficha vacia")
+        toca(app, "ficha.contactos"); sleep(12); foto("contactos")
         XCTAssertFalse(XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists)
     }
     func testOscuroGrandeYPorQue() {
