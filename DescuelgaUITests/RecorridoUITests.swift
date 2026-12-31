@@ -16,7 +16,7 @@ final class RecorridoUITests: XCTestCase {
         let app = lanzar()
         toca(app, "vacia.nueva")
         let n = app.textFields["ficha.nombre"]; XCTAssertTrue(n.waitForExistence(timeout: 10))
-        XCTAssertFalse(que(app, "ficha.guardar").isEnabled)
+        XCTAssertFalse(app.buttons["ficha.guardar"].firstMatch.isEnabled, "Guardar sin datos")
         n.tap(); n.typeText("Ana"); let t = app.textFields["ficha.telefono"]; t.tap(); t.typeText("600000009"); foto("ficha")
         toca(app, "ficha.guardar")
         XCTAssertTrue(app.staticTexts["Ana"].waitForExistence(timeout: 10)); foto("primera")
