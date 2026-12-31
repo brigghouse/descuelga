@@ -51,6 +51,9 @@ final class RecorridoUITests: XCTestCase {
         XCTAssertTrue(que(app, "hoy.llamar").waitForExistence(timeout: 60)); foto("tienda-1-hoy")
         toca(app, "hoy.gente"); sleep(1); foto("tienda-3-gente"); app.buttons["Listo"].tap()
         toca(app, "hoy.porque"); sleep(1); foto("tienda-4-porque"); app.buttons["Listo"].tap()
-        toca(app, "hoy.llamar"); toca(app, "tras.si"); let n = que(app, "tras.nota"); XCTAssertTrue(n.waitForExistence(timeout: 10)); n.tap(); n.typeText("Si ya tiene fecha para la boda"); sleep(1); foto("tienda-2-nota")
+        toca(app, "hoy.llamar"); toca(app, "tras.si"); let n = que(app, "tras.nota"); XCTAssertTrue(n.waitForExistence(timeout: 10)); n.tap()
+        // El simulador nuevo enseña antes un consejo sobre el teclado.
+        for t in ["Continue", "Continuar"] where app.buttons[t].waitForExistence(timeout: 4) { app.buttons[t].tap() }
+        n.typeText("Si ya tiene fecha para la boda"); sleep(2); foto("tienda-2-nota")
     }
 }
