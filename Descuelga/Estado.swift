@@ -1,6 +1,7 @@
 import Foundation
 import Nucleo
 import Observation
+import OSLog
 import UIKit
 
 @MainActor @Observable
@@ -41,6 +42,10 @@ final class Estado {
         guard let n = Agenda.limpio(p.telefono), let u = URL(string: "tel:\(n)") else { noPuedeLlamar = true; return }
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-sinLlamar") { cambiar { $0.marcar(p.id, .now) }; preguntar = true; return }
+        #endif
+        #if DEBUG
+        // El simulador no tiene teléfono: queda escrito a quién se iba a llamar.
+        Logger(subsystem: "descuelga", category: "llamada").notice("LLAMA \(u.absoluteString, privacy: .public)")
         #endif
         guard UIApplication.shared.canOpenURL(u) else { noPuedeLlamar = true; return }
         cambiar { $0.marcar(p.id, .now) }

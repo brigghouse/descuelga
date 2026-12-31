@@ -1,0 +1,14 @@
+abre -limpio
+toca vacia.nueva
+escribe ficha.nombre = Ana
+escribe ficha.telefono = 600 000 009
+captura ficha
+toca ficha.guardar
+espera hoy.llamar
+captura toca Ana
+toca hoy.llamar
+registro LLAMA tel:600000009
+espera No se ha podido llamar
+captura sin telefono
+toca Vale
+espera hoy.llamar

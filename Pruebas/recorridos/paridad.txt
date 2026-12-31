@@ -1,0 +1,7 @@
+abre
+captura vacia
+toca vacia.nueva
+captura ficha
+abre
+toca hoy.porque
+captura por que

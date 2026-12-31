@@ -1,0 +1,6 @@
+abre -limpio -sinLlamar -ejemplo
+toca hoy.llamar
+toca tras.si
+toca tras.guardar
+espera hoy.nadie
+captura nadie hoy
